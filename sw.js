@@ -1,6 +1,6 @@
 /* Garde l'application sur l'appareil pour qu'elle s'ouvre sans réseau.
    Les données passent par Firebase, qui a son propre cache : ce fichier ne s'occupe que des fichiers de l'application. */
-const VERSION="dm-7f6777b915";
+const VERSION="dm-cfg-20261129";
 const FILES=["./","index.html","fb.js","config.js","manifest.webmanifest","fonts/barlow.css",
   "fonts/barlow-condensed-latin-600-normal.woff2","fonts/barlow-condensed-latin-700-normal.woff2",
   "icons/mark.svg","icons/badge.svg","icons/icon-192.png","icons/icon-512.png","vendor/xlsx.full.min.js"];
