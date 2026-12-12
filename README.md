@@ -17,3 +17,12 @@ CAISSE=chemin/dn-services-caisse.html PATRONS=adresse1,adresse2 ./build.sh
 ```
 
 Le fichier `firestore.rules` produit contient les adresses des patrons. Il se colle dans la console Firebase et ne doit pas être publié ici.
+
+## Impression des reçus (imprimante thermique 58 mm)
+
+`print.js` imprime le reçu de trois façons, au choix dans le reçu (« Imprimer avec ») :
+- **Application RawBT** (recommandé sur Android) : la caisse envoie les commandes ESC/POS à RawBT, qui parle à l'imprimante. Fonctionne sans internet une fois RawBT installé et réglé.
+- **Bluetooth direct** : Chrome parle à l'imprimante. Ne marche qu'avec les imprimantes Bluetooth « basse consommation » (BLE).
+- **Impression Android ou PC** : la fenêtre d'impression du système, mise en page 58 mm.
+
+`imprimante.html` imprime un reçu d'essai sans se connecter, pour trouver la bonne méthode sur un nouveau terminal.

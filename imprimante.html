@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tester l'imprimante · Doudou Motors</title>
+<meta name="theme-color" content="#1B3557">
+<link rel="icon" href="icons/mark.svg" type="image/svg+xml">
+<style>
+body{margin:0;font:16px/1.45 system-ui,-apple-system,Roboto,sans-serif;background:#F4F1EC;color:#14171B}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:24px;margin:0;display:flex;align-items:center;gap:10px}h1 img{width:40px;height:40px}
+.box{background:#fff;border:1px solid #DDD6CC;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+button{font:inherit;font-weight:600;border:0;border-radius:8px;padding:12px 14px;background:#E8650E;color:#fff;cursor:pointer}
+button.sec{background:#fff;color:#14171B;border:1px solid #BDB4A8}
+select{font:inherit;padding:8px;border-radius:6px;border:1px solid #BDB4A8;background:#fff}
+pre{font:12.5px/1.35 ui-monospace,monospace;background:#F4F1EC;padding:10px;border-radius:6px;overflow-x:auto;margin:0}
+.diag{font-size:14px;margin:0;padding-left:18px}.ok{color:#1E7A3C}.ko{color:#A6301E}
+.note{font-size:14px;color:#5B5F66;margin:0}
+a{color:#B84E08}
+</style>
+</head>
+<body>
+<main>
+<h1><img src="icons/mark.svg" alt="">Tester l'imprimante</h1>
+<p class="note">Cette page imprime un faux reçu, sans connexion au compte. Elle sert à trouver la bonne façon d'imprimer sur ce terminal. Le choix est gardé et la caisse l'utilise ensuite.</p>
+<div class="box">
+  <div id="modeBox"></div>
+  <label style="font-size:14px"><input type="checkbox" id="nologo"> Sans le logo (si le logo sort en signes bizarres)</label>
+  <button id="go">Imprimer un reçu d'essai</button>
+  <button class="sec" id="plain">Essai texte seul, sans gras ni logo</button>
+</div>
+<div class="box"><b>Reçu d'essai</b><pre id="sample"></pre></div>
+<div class="box"><b>Ce que voit ce téléphone</b><ul class="diag" id="diag"></ul></div>
+<p class="note"><a href="./">Retour à la caisse</a></p>
+</main>
+<script src="print.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+function toast(m){const t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#14171B;color:#fff;padding:10px 16px;border-radius:8px;max-width:90%;z-index:9";document.body.appendChild(t);setTimeout(()=>t.remove(),4000)}
+const W=32,pad=(a,b)=>a+" ".repeat(Math.max(1,W-a.length-b.length))+b;
+const now=new Date().toLocaleString("fr-FR",{dateStyle:"short",timeStyle:"short"});
+const SAMPLE=["DOUDOU MOTORS SERVICES","Pièces moto TVS","-".repeat(W),"Date : "+now,"Reçu : ESSAI","-".repeat(W),
+  "Plaquette de frein avant",pad("  2 x 8 500","17 000"),"Chaîne de transmission",pad("  1 x 24 000","24 000"),
+  "-".repeat(W),pad("TOTAL","41 000 FC"),pad("Payé","41 000 FC"),"-".repeat(W),"Merci de votre confiance"].join("\n");
+$("#sample").textContent=SAMPLE;
+$("#modeBox").innerHTML=DMPrint.modeSelect("mode");
+$("#nologo").checked=DMPrint.noLogo();
+$("#nologo").onchange=e=>{try{localStorage.setItem("dm-print-nologo",e.target.checked?"1":"0")}catch(x){}};
+$("#go").onclick=()=>DMPrint.print(SAMPLE);
+$("#plain").onclick=()=>{
+  const m=DMPrint.getMode();
+  if(m==="systeme")return DMPrint.print(SAMPLE,m,{logo:false});
+  // texte brut : seulement ESC @ et des lignes, pour les imprimantes qui comprennent mal les autres commandes
+  const txt="\x1b@"+DMPrint.ascii(SAMPLE)+"\n\n\n\n";const u=Uint8Array.from(txt,c=>c.charCodeAt(0));
+  if(m==="rawbt"){DMPrint.open(DMPrint.rawbtUrl(u));return}
+  DMPrint.print(SAMPLE,m,{logo:false});
+};
+const ua=navigator.userAgent,D=[
+  [/Android/i.test(ua),"Android détecté","Pas Android (RawBT ne marche que sur Android)"],
+  [/Chrome\//.test(ua)&&!/EdgA|SamsungBrowser|OPR/.test(ua),"Navigateur Chrome","Pas Chrome : ouvrez cette page dans Chrome"],
+  [!!navigator.bluetooth,"Bluetooth direct possible dans ce navigateur","Bluetooth direct impossible dans ce navigateur"],
+  [matchMedia("(display-mode: standalone)").matches,"Ouverte comme application installée","Ouverte dans le navigateur"]];
+$("#diag").innerHTML=D.map(([ok,a,b])=>'<li class="'+(ok?"ok":"ko")+'">'+(ok?a:b)+'</li>').join("");
+</script>
+</body>
+</html>
