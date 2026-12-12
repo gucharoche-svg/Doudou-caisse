@@ -252,6 +252,7 @@ details.alert summary{cursor:pointer}details.alert ul{margin:8px 0 0;padding-lef
 <div id="modal" class="overlay" hidden><div class="dialog" id="dialog"></div></div>
 <script src="config.js"></script>
 <script src="fb.js"></script>
+<script src="print.js"></script>
 
 <script>
 (function(){
@@ -385,6 +386,21 @@ async function boot(){
     let seen=null;try{seen=localStorage.getItem("dn-vu")}catch(e){}
     if(seen!==today())S.db.doc("equipe/"+S.me).update({vu:today()}).then(()=>{try{localStorage.setItem("dn-vu",today())}catch(e){}}).catch(()=>{});}
   renderNav();render();
+}
+/* Grille fournisseur du 30/11/2026 : appliquée une seule fois, par le patron, au premier chargement (meta/catalogue.v passe à 2). */
+async function applyGrille(){
+  try{
+    const m=await S.db.doc("meta/catalogue").get();if(((m.exists&&m.data().v)||1)>=2)return;
+    const r=await fetch("grille-nov2026.json");if(!r.ok)return;const G=await r.json();
+    toast("Mise à jour des prix (grille novembre 2026)…");
+    for(const id of ["c0","c1","c2","c3"])await S.db.doc("catalogue/"+id).set({items:G.items[id]});
+    const cd=await S.db.doc("prive/couts").get();const x=cd.exists?cd.data():{};const oc=x.c||{},og=x.gros||{},c={};
+    for(const k in G.gros){if(oc[k]==null||oc[k]===og[k])c[k]=G.gros[k]}
+    await S.db.doc("prive/couts").set({c:{...oc,...c},gros:{...og,...G.gros}});
+    await S.db.doc("meta/catalogue").set({v:2,grille:G.grille,le:new Date().toISOString()});
+    try{localStorage.removeItem("dn-catalogue")}catch(e){}
+    toast("Prix mis à jour : grille novembre 2026");
+  }catch(e){console.warn("grille",e);toast("Mise à jour des prix interrompue. Rouvrez la caisse pour réessayer.")}
 }
 function sub(col,target,after){
   S.db.collection(col).onSnapshot(snap=>{
@@ -704,8 +720,10 @@ function receiptText(v){
 function showReceipt(v){
   const t=receiptText(v);
   openModal(`<h3>Reçu</h3><div class="receipt" id="rcpt">${esc(t)}</div>
-  <div class="row" style="margin-top:12px"><button class="btn primary" id="copyR">Copier pour WhatsApp</button>${canEditSale(v)?`<button class="btn" data-edit="${esc(v.id)}">Changer un article</button>`:""}${S.admin&&!v.annulee?`<button class="btn danger" data-cancel="${esc(v.id)}">Annuler la vente</button>`:""}<button class="btn" data-close>Fermer</button></div>
-  <p class="note">Le texte copié se colle dans WhatsApp ou dans l'application de votre imprimante de reçus.</p>`);
+  <div class="row" style="margin-top:12px"><button class="btn primary" id="printR">Imprimer</button><button class="btn" id="copyR">Copier pour WhatsApp</button>${canEditSale(v)?`<button class="btn" data-edit="${esc(v.id)}">Changer un article</button>`:""}${S.admin&&!v.annulee?`<button class="btn danger" data-cancel="${esc(v.id)}">Annuler la vente</button>`:""}<button class="btn" data-close>Fermer</button></div>
+  <div style="margin-top:10px">${DMPrint.modeSelect()}</div>
+  <p class="note">Si rien ne sort : <a href="imprimante.html">tester l'imprimante</a>.</p>`);
+  $("#printR").onclick=()=>DMPrint.print(t);
   $("#copyR").onclick=()=>{navigator.clipboard.writeText(t).then(()=>toast("Reçu copié"),()=>{const r=document.createRange();r.selectNodeContents($("#rcpt"));const s=getSelection();s.removeAllRanges();s.addRange(r);toast("Texte sélectionné : copiez-le")})};
 }
 function openModal(h){$("#dialog").innerHTML=h;$("#modal").hidden=false}

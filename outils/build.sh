@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 python3 mkindex.py ${CAISSE:?Indiquez le fichier de la caisse : CAISSE=chemin/dn-services-caisse.html} ../index.html
 npx esbuild src/fb.js --bundle --minify --format=iife --target=es2019 --outfile=../fb.js --log-level=warning
-V=$(cat ../index.html ../fb.js ../config.js | sha1sum | cut -c1-10)
+V=$(cat ../index.html ../fb.js ../config.js ../print.js ../imprimante.html | sha1sum | cut -c1-10)
 sed "s/__VERSION__/dm-$V/" sw.tpl.js > ../sw.js
 # adresses des patrons, séparées par des virgules (elles restent dans les règles du serveur, pas dans le code publié)
 P=$(echo "${PATRONS:?Indiquez les adresses des patrons : PATRONS=adresse1,adresse2}" | sed "s/[^,][^,]*/'&'/g; s/,/, /g")

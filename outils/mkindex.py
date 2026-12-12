@@ -115,5 +115,14 @@ async function importAll(file){
   toast(n+" documents importés. Rechargement…");setTimeout(()=>location.reload(),2500)}
 document.addEventListener("change",e=>{if(e.target.id==="impAll"&&e.target.files[0])importAll(e.target.files[0])});
 /* ---------- événements ---------- */''')
+# grille de prix : dans cette version elle arrive par « Importer un export », pas par un fichier de l'artifact
+R('  if(S.owner)await applyGrille();\n','')
+# impression du reçu sur l'imprimante thermique (print.js)
+R('<script src="fb.js"></script>\n','<script src="fb.js"></script>\n<script src="print.js"></script>\n')
+R('<button class="btn primary" id="copyR">Copier pour WhatsApp</button>','<button class="btn primary" id="printR">Imprimer</button><button class="btn" id="copyR">Copier pour WhatsApp</button>')
+R("""  <p class="note">Le texte copié se colle dans WhatsApp ou dans l'application de votre imprimante de reçus.</p>`);""",
+  """  <div style="margin-top:10px">${DMPrint.modeSelect()}</div>
+  <p class="note">Si rien ne sort : <a href="imprimante.html">tester l'imprimante</a>.</p>`);
+  $("#printR").onclick=()=>DMPrint.print(t);""")
 open(out,'w').write(s)
 print("ok",len(s))
